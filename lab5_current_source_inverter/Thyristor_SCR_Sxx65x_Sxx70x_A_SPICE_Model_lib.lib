@@ -1,0 +1,193 @@
+**********************************
+**********************************
+**
+** Littelfuse, LP
+** SCR SPICE Models
+** Sxx65x-Sxx70x
+**
+** T. Chenoski
+** Irving Technical Center
+**
+** A 06/13/08
+**
+**********************************
+**********************************
+.SUBCKT S4065K     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=400)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S4065J     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=400)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S6065K     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=600)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S6065J     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=600)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S8065K     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=800)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S8065J     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=800)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT SK065K     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.7m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=1000)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S4070W     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.2m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=400)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S6070W     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.2m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=600)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS
+
+.SUBCKT S8070W     1  2             3
+*       TERMINALS: A  G             K
+Qpnp    6          4  1             Pfor      OFF
+Qnpn    4          6  5             Nfor      OFF
+Rfor    6          4  500MEG
+Rrev    1          4  500MEG
+Rshort  6          5  10
+Rlat    2          6  2.64
+Ron     3          5  1.2m
+Dfor    6          4  Zbrk
+Drev    1          4  Zbrk
+Dgate   6          5  Zgate
+.MODEL  Zbrk       D  (IS=10F       IBV=1U    BV=800)
+.MODEL  Zgate      D  (IS=10F       IBV=100U  BV=10      VJ=0.3)
+.MODEL  Pfor       PNP(IS=10P       BF=3.5    CJE=250p   CJC=250p   TF=0.3U)
+.MODEL  Nfor       NPN(IS=10P       ISE=1E-9  BF=100.0   RC=13.6M   CJE=1250p   CJC=250p    TF=0.3U)
+.ENDS

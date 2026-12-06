@@ -1,0 +1,229 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,siunitx,caption,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\sisetup{per-mode=symbol}
+\setlength{\columnsep}{0.6cm}
+
+\title{\vspace{-1.2cm}\textbf{Simulation of Power Converters for Renewable Energy Sources in LTspice}\\[2pt]
+\large A summary of six laboratory exercises}
+\author{Stilyan Ivanov\\
+\small Faculty of Electronic Engineering and Technologies, Technical University of Sofia}
+\date{\small Course: Converters for Renewable Energy Sources, 2026/27}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This paper collects six LTspice laboratory exercises on the power-electronic chain between a renewable source and its load. It starts with behavioural models of a photovoltaic (PV) panel and a fuel cell, continues with SEPIC and forward dc/dc converters, PWM voltage-mode control of a buck converter, voltage- and current-source single-phase inverters, and ends with phase-controlled thyristor rectifiers. For every exercise the hand calculation is compared with the simulation. Most quantities agree within a few percent; the larger deviations are explained by switch voltage drops, finite comparator output levels and start-up transients. All schematics are in the accompanying repository.
+\end{abstract}
+
+\section{Introduction}
+PV panels, fuel cells and batteries deliver a dc voltage that depends strongly on operating conditions. To feed a fixed-voltage dc bus or the 50~Hz grid, the energy passes through a chain of converters: a dc/dc stage (often with maximum power point tracking), a closed-loop controller and an inverter. The opposite direction, ac to dc, is handled by rectifiers. Each exercise below covers one link of this chain. All circuits were built and run in LTspice; measured values were taken with \texttt{.meas} and \texttt{.four} directives in steady state unless stated otherwise.
+
+\section{Lab 1 -- PV and fuel-cell models}
+\textbf{PV panel.} The panel is modelled with a light-controlled current source, a diode string (\texttt{cells\_num} cells, ideality factor $N$) and series/shunt resistances. Short-circuit current and its temperature coefficient are parameters, irradiance is \texttt{Vsun} (1 = \SI{1000}{W/m^2}). A small 8-cell panel (SM531K08L, $I_{sc}=\SI{218}{mA}$, $V_{oc}=\SI{5.53}{V}$) was swept in temperature ($-25$ to \SI{125}{\celsius}) and irradiance (0.1--1 sun). As expected, $I_{sc}$ scales linearly with irradiance while $V_{oc}$, and therefore the maximum power, falls with temperature.
+
+The model was then tuned to a Mitsubishi PV-MJT250GB module (60 cells, $I_{sc}=\SI{8.8}{A}$, $V_{oc}=\SI{37.4}{V}$, $N=0.675$). The simulated maximum power point is \SI{250}{W} at about \SI{30.2}{V}, matching the datasheet (Fig.~\ref{fig:pv}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l1_pv_mjt250_iv.png}
+\caption{PV-MJT250GB model: I--V and P--V curves for 0.1--1 sun at \SI{25}{\celsius}.}
+\label{fig:pv}
+\end{figure}
+
+\textbf{Partial shading.} Three modules in series were lit at 1, 0.7 and 0.4 sun. Without bypass diodes the whole string current is limited by the weakest module and the shaded module may become reverse-biased (hot-spot risk). With a bypass diode across each module the I--V curve gets three steps and the P--V curve three local maxima; the global maximum rises to roughly \SI{370}{W} near \SI{62}{V} (Fig.~\ref{fig:shade}). This multi-peak curve is the reason a simple hill-climbing MPPT can get stuck on a local maximum.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l1_shading_bypass.png}
+\caption{Three shaded modules in series with bypass diodes: stepped I--V curve and three power peaks.}
+\label{fig:shade}
+\end{figure}
+
+\textbf{Fuel cell.} The equivalent circuit contains the open-circuit EMF and three loss terms built with behavioural sources: activation (logarithmic in current), ohmic (a resistor) and concentration losses (steep drop near the limiting current). A linear current ramp reproduces the three classic regions of the polarisation curve. Scaled to a Ballard FCgen-HPS stack (309 cells, $I_{max}=\SI{600}{A}$), the model gives about \SI{420}{V} at no load and a power peak of about \SI{54}{kW} around 500--550~A (Fig.~\ref{fig:fc}). The shape of the curve is right, but the generic cell parameters underestimate the real stack power, so the per-cell constants would need fitting to the datasheet.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l1_fuelcell_stack.png}
+\caption{Fuel-cell stack model: voltage and power vs.\ load current.}
+\label{fig:fc}
+\end{figure}
+
+\section{Lab 2 -- SEPIC and forward converters}
+\textbf{SEPIC.} Specification: $U_{in}=\SI{40}{V}$, $U_{out}=\SI{48}{V}$, $I_{out}=\SI{10}{A}$, $f_{sw}=\SI{100}{kHz}$. From $U_{out}/U_{in}=D/(1-D)$ the duty cycle is $D=0.545$; the expected inductor currents are $I_{L1}=\SI{12}{A}$ and $I_{L2}=\SI{10}{A}$, the coupling capacitor holds $U_{Cs}=U_{in}$, and switch and diode see $U_{in}+U_{out}=\SI{88}{V}$. The converter uses an SPA11N60C3 CoolMOS switch and a Schottky diode (Fig.~\ref{fig:sepic}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l2_sepic_schematic.png}
+\caption{SEPIC converter in LTspice.}
+\label{fig:sepic}
+\end{figure}
+
+Table~\ref{tab:sepic} compares the results. $U_{Cs}$ matches almost exactly. The averaged currents are 10--25\,\% higher because the effective duty cycle is larger than the ideal one (it has to cover conduction losses). The \SI{110}{V} peak on the switch and diode comes from ringing of parasitic inductance and capacitance at turn-off; it must be considered when choosing the device voltage rating.
+
+\begin{table}[h]
+\centering\small
+\caption{SEPIC: calculated vs.\ simulated (90--100 ms).}
+\label{tab:sepic}
+\begin{tabular}{lcc}
+\toprule
+Quantity & Calc. & Sim. \\
+\midrule
+$U_{Cs,avg}$ & \SI{40}{V} & \SI{39.97}{V} \\
+$I_{L1,avg}$ & \SI{12}{A} & \SI{15.48}{A} \\
+$I_{L2,avg}$ & \SI{10}{A} & \SI{11.16}{A} \\
+$I_{D,avg}$ & \SI{10}{A} & \SI{11.21}{A} \\
+$U_{Q,max}$ & \SI{88}{V} & \SI{111.1}{V} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Forward converter.} $U_{in}=\SI{120}{V}$, $U_{out}=\SI{24}{V}$, $I_{out}=\SI{10}{A}$, three coupled windings $L_P=L_R=\SI{6}{mH}$, $L_S=\SI{1.5}{mH}$, giving $N=2$ and $D=0.4$. Because the reset winding has the same turns as the primary, $D$ must stay below 0.5 and the switch sees $2U_{in}=\SI{240}{V}$. The simulation gave $U_{out}\approx\SI{26}{V}$ (effective $D\approx0.43$), a peak magnetising current of \SI{78}{mA} (calculated \SI{80}{mA}) and an output inductor ripple of \SI{0.38}{A} (calculated \SI{0.37}{A}).
+
+\section{Lab 3 -- PWM voltage-mode control of a buck converter}
+\textbf{Ramp generator.} A Schmitt trigger (LT1720) and an integrator (AD8031) produce the PWM carrier. For $R_1=\SI{8.45}{k\ohm}$, $R_2=\SI{10}{k\ohm}$, $C_1=\SI{100}{pF}$ and $f=\SI{100}{kHz}$, the integrator resistor is $R_3=R_2/(4C_1R_1f)\approx\SI{29.6}{k\ohm}$. The ideal ramp spans 0.39--4.61~V; the simulated one spans 0.51--4.47~V (\SI{3.96}{V} peak-to-peak) at \SI{99}{kHz}. The smaller swing is fully explained by the comparator output levels (4.82~V high, 0.18~V low instead of 5~V and 0~V).
+
+\textbf{Error amplifier and modulator.} An inverting amplifier with gain $K=R_6/R_5$ sets $U_c=U_{ref}(1+K)-KU_{fb}$, and the duty cycle follows $D=(U_c-U_{lin,min})/U_{pp}$. With $K=1$ a $\pm\SI{1.4}{V}$ sine on $U_{fb}$ stays in the linear range ($D=0.15\ldots0.86$). With $K=10$ the amplifier saturates already for $\pm\SI{0.2}{V}$ error and the modulator only gives $D=0$ or $D=1$. Zener clamping of $U_c$ to 1.8--3.2~V limits the duty cycle to 0.33--0.68, which is a simple protection against 0\,\% and 100\,\% pulses.
+
+\textbf{Closed-loop buck.} $U_{in}=\SI{40}{V}$, $U_{out}=\SI{24}{V}$, $L=\SI{25}{\micro H}$, $C_o=\SI{220}{\micro F}$, $R_o=\SI{2.4}{\ohm}$ (Fig.~\ref{fig:buck}). The LC filter has $f_0\approx\SI{2.15}{kHz}$ and $Q\approx7$, so it is lightly damped. The test profile steps $U_{in}$ from 40 to 60~V and back, then doubles the load for 5~ms.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l3_buck_schematic.png}
+\caption{Buck converter with ramp generator, error amplifier and PWM comparator.}
+\label{fig:buck}
+\end{figure}
+
+With the proportional regulator ($K=1$) the output depends on the disturbances: about \SI{21.9}{V} at 40~V input, \SI{26.2}{V} at 60~V and \SI{21.5}{V} with double load, i.e.\ a static error of 2--2.5~V. Adding the $R_7C_2$ branch ($R_7=\SI{82}{k\ohm}$, $C_2=\SI{1.2}{nF}$, zero at \SI{1.62}{kHz}) turns the regulator into a PI controller. The output then settles at \SI{24.0}{V} for every input and load (error below \SI{50}{mV}) and recovers in 1--1.5~ms (Fig.~\ref{fig:buckpi}). Output ripple stays near the calculated \SI{22}{mV} in both cases.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l3_buck_PI.png}
+\caption{Buck with PI compensation: load current and output voltage under input and load steps.}
+\label{fig:buckpi}
+\end{figure}
+
+\section{Lab 4 -- Voltage-source inverter}
+A full MOSFET bridge (AOD280A60) supplied from $U_{in}=\SI{330}{V}$ drives $R_o=\SI{10}{\ohm}$ at \SI{50}{Hz} (Fig.~\ref{fig:vsi}). Dead time of about \SI{140}{ns} is made with an RC delay ($\SI{10}{\ohm}$, \SI{20}{nF}) and logic inverters. For square-wave operation the harmonic amplitudes are $U_{(n)}=\frac{4}{\pi}\frac{U_{in}}{n}$, i.e.\ \SI{420}{V} for the fundamental. Due to $R_{DS(on)}$ the simulated output is \SI{314}{V} instead of \SI{330}{V}, so the fundamental is \SI{400}{V} and THD (to the 9th harmonic) is 42.9\,\% (Fig.~\ref{fig:fft}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l4_vsi_schematic.png}
+\caption{Full-bridge voltage-source inverter with dead-time gate drive.}
+\label{fig:vsi}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l4_vsi_fft.png}
+\caption{Harmonic spectrum of the square-wave output (FFT shows RMS values).}
+\label{fig:fft}
+\end{figure}
+
+A series inductor $L_f=\SI{64}{mH}$ (corner frequency \SI{25}{Hz}) lowers THD to 13.3\,\%, but it also attenuates the fundamental to 44.5\,\% and the load power to \SI{1.74}{kW}. A real design would use an LC filter instead.
+
+\textbf{Phase-shift control.} Delaying the right leg by $\varphi$ inserts zero-voltage intervals, so $U_{o,rms}=U_{dc}\sqrt{1-\varphi/180^\circ}$ and $U_{(n)}\propto|\cos(n\varphi/2)|$. Table~\ref{tab:vsi} shows the results; the simulated power matches the formula exactly. At $\varphi=27^\circ$ the 7th harmonic almost disappears and at $\varphi=54^\circ$ the 3rd harmonic is reduced, so the phase angle can be used for selective harmonic reduction as well as for amplitude control.
+
+\begin{table}[h]
+\centering\small
+\caption{Voltage-source inverter, simulated results.}
+\label{tab:vsi}
+\begin{tabular}{lcccc}
+\toprule
+ & Square & $L_f$ & $\varphi{=}27^\circ$ & $\varphi{=}54^\circ$ \\
+\midrule
+$U_{(1)}$ [V] & 400 & 185 & 390 & 358 \\
+$I_{o,rms}$ [A] & 31.4 & 13.2 & 29.0 & 26.3 \\
+$P_o$ [kW] & 9.88 & 1.74 & 8.40 & 6.91 \\
+THD [\%] & 42.9 & 13.3 & 27.9 & 23.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Lab 5 -- Current-source inverter}
+A large input inductor (\SI{100}{mH}) makes the dc link a current source; the bridge switches this current into a parallel $R_oC_o$ load. For $U_{in}=\SI{170}{V}$, $U_{o,rms}=\SI{230}{V}$, $P_o=\SI{3}{kW}$: $R_o=\SI{17.63}{\ohm}$, the design parameter $B=T/\tau=8.58$ and $C_o=\SI{132}{\micro F}$. The capacitor absorbs the current steps and the load voltage becomes close to sinusoidal.
+
+Two versions were simulated: MOSFETs (Si7810DN) with series Schottky diodes for reverse blocking (Fig.~\ref{fig:csi}), and thyristors (Littelfuse S8065J). Thyristors block in both directions, so the series diodes are not needed; commutation is provided by the capacitor voltage, which reverse-biases the outgoing thyristor for $t_C=\SI{1.52}{ms}$ (calculated \SI{1.61}{ms}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l5_csi_schematic.png}
+\caption{Transistor current-source inverter with $R_oC_o$ load.}
+\label{fig:csi}
+\end{figure}
+
+Both inverters behave almost identically (Table~\ref{tab:csi}, Fig.~\ref{fig:csiwave}). The output is about 5\,\% below the target and the power about 9--10\,\% lower, mainly because of the voltage drops on the switches and diodes, which the ideal formula ignores. THD is about 15\,\%, set almost entirely by the 3rd harmonic.
+
+\begin{table}[h]
+\centering\small
+\caption{Current-source inverter: theory vs.\ simulation.}
+\label{tab:csi}
+\begin{tabular}{lccc}
+\toprule
+ & Theory & MOSFET & SCR \\
+\midrule
+$U_{o,rms}$ [V] & 230 & 219.0 & 218.3 \\
+$I_{dc}$ [A] & 17.65 & 16.36 & 16.14 \\
+$P_o$ [W] & 3000 & 2721 & 2703 \\
+THD [\%] & -- & 15.04 & 15.34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l5_csi_scr_load.png}
+\caption{Thyristor current-source inverter: load voltage and current.}
+\label{fig:csiwave}
+\end{figure}
+
+\section{Lab 6 -- Phase-controlled rectifiers}
+A single-phase thyristor bridge (S8065J) is fed from \SI{230}{V}, \SI{50}{Hz} into $R=\SI{10}{\ohm}$ (Fig.~\ref{fig:rect}). Gate pulses of \SI{15}{V}, \SI{1}{ms} are referenced to each thyristor cathode, and the firing angle $\alpha$ is stepped with \texttt{.step}. Four circuits were compared: symmetric bridge with R load, with RL load ($L=\SI{100}{mH}$), RL with a freewheeling diode $D_0$, and a half-controlled (asymmetric) bridge with two thyristors and two diodes.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l6_rect_schematic.png}
+\caption{Fully controlled single-phase thyristor bridge.}
+\label{fig:rect}
+\end{figure}
+
+With R load the average voltage follows $\frac{U_m}{\pi}(1+\cos\alpha)$, and with continuous RL current $\frac{2U_m}{\pi}\cos\alpha$. To compare the circuits at the same output (\SI{155}{V}), the RL case was run at $\alpha=41.4^\circ$ ($\cos\alpha=0.75$) instead of $60^\circ$. In every case the simulated average voltage is 1--2~V below theory because of the thyristor drops.
+
+\begin{table}[h]
+\centering\small
+\caption{Rectifiers at $U_{o,ave}\approx\SI{154}{V}$.}
+\label{tab:rect}
+\begin{tabular}{lcccc}
+\toprule
+Circuit & $\alpha$ & $k_p$ & PF & $I_{ac,rms}$ [A]\\
+\midrule
+Sym., R & $60^\circ$ & 1.050 & 0.897 & 20.5 \\
+Sym., RL & $41.4^\circ$ & 0.243 & 0.683 & 15.5 \\
+Sym., RL + $D_0$ & $60^\circ$ & 0.203 & 0.798 & 13.2 \\
+Asym., RL & $60^\circ$ & 0.204 & 0.798 & 13.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rect} sums up the comparison. The inductor cuts the ripple factor by a factor of four, but in the fully controlled bridge the output voltage goes negative after each zero crossing, which returns energy to the grid and lowers the power factor to 0.68 (Fig.~\ref{fig:rectRL}). Both the freewheeling diode and the half-controlled bridge remove these negative intervals (Fig.~\ref{fig:rectD0}): the power factor rises to 0.80 and the input current drops by about 15\,\% for the same output. Their results are practically identical, so the half-controlled bridge, with two thyristors fewer, is the cheaper solution when inversion is not needed.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l6_rect_RL.png}
+\caption{Symmetric bridge, RL load: load voltage and current for three firing angles.}
+\label{fig:rectRL}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{l6_rect_D0.png}
+\caption{Symmetric bridge, RL load with freewheeling diode $D_0$.}
+\label{fig:rectD0}
+\end{figure}
+
+\section{Conclusions}
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item Simple behavioural models reproduce datasheet I--V curves of PV modules well; partial shading with bypass diodes produces several power peaks, which an MPPT algorithm must handle.
+\item Ideal design equations for dc/dc converters predict voltages well; currents and switch stresses come out 10--25\,\% higher in simulation because of losses and parasitic ringing.
+\item A proportional regulator leaves a static error of 2--2.5~V on a 24~V buck; a PI regulator removes it and settles within 1.5~ms.
+\item Square-wave inverters are simple but have about 43\,\% THD; phase-shift control adjusts output power and can suppress chosen harmonics.
+\item Current-source inverters with a parallel capacitor give a nearly sinusoidal output (THD $\approx$ 15\,\%) and allow natural thyristor commutation.
+\item For controlled rectifiers with inductive load, a freewheeling diode or a half-controlled bridge improves the power factor by about 0.12 at the same output voltage.
+\end{itemize}
+
+\noindent\textbf{Files.} All LTspice schematics and the needed model libraries are in the \texttt{lab1}--\texttt{lab6} folders of the repository.
+
+\end{document}
